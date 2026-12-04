@@ -1,0 +1,10 @@
+﻿COMMAND, "Vision_AI", "RESULT"
+; ローカル ONNX モデルによる AI 外観検査サンプル
+,PARAM, IMG_DIR, Text, "テスト画像フォルダ", "FILE:.\TestImages"
+,SEQUENCE, 010, Cam_Open, "$IMG_DIR$", "640x480", "Cam_AI"
+,SEQUENCE, 020, Cam_SetROI, "ROI_MAIN", "0.15,0.15,0.70,0.70"
+,SEQUENCE, 030, Cam_Capture, "FRAME_1"
+,SEQUENCE, 040, Vis_OnnxInfer, "ROI_MAIN", ".\models\defect_v1.onnx", "0.85"
+,SEQUENCE, 050, Cam_PasteToCell, "G10:K20", "ANNOTATED", "FIT"
+,SEQUENCE, 060, Cam_Close
+,SEQUENCE, 070, Exit
