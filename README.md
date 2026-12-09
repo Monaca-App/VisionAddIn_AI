@@ -11,7 +11,7 @@
 [![Excel](https://img.shields.io/badge/Excel-2016%20%2F%202019%20%2F%202021%20%2F%20M365-green.svg)](https://www.microsoft.com/excel)
 [![Framework](https://img.shields.io/badge/.NET%20Framework-4.8-purple.svg)](https://dotnet.microsoft.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-VisionAddIn%20Addon-orange.svg)]()
-[![Status](https://img.shields.io/badge/Status-Planned%20(Phase%203)-yellow.svg)]()
+[![Status](https://img.shields.io/badge/Status-Active%20(v0.9.7)-brightgreen.svg)]()
 
 ## 📖 概要
 
@@ -21,17 +21,17 @@
 
 > [!NOTE]
 > **公開ステータスおよび利用前提**  
-> 本アドオンは現在設計・検討中（Phase 3 予定）の公開予定製品です。  
-> [VisionAddIn 本体](https://github.com/Monaca-App/VisionAddIn) 上で動作する選択購入型アドオン（対応ライセンスファイル：`VisionAddIn_AI.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作予定）として提供されます。詳細マニュアルは **[AI 取扱説明書](./Manual/AI/AI取扱説明書.Md)** 、システム設計仕様は **VisionAddIn設計仕様書.md** をご参照ください。
+> 本アドオンは実装完了済み（Active / v0.9.7）の選択購入型アドオンです。  
+> [VisionAddIn 本体](https://github.com/Monaca-App/VisionAddIn) 上で動作します（対応ライセンスファイル：`VisionAddIn_AI.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作）。詳細マニュアルは **[AI 取扱説明書](./Manual/AI/AI取扱説明書.Md)** 、システム設計仕様は **VisionAddIn設計仕様書.md** をご参照ください。
 
 ---
 
 ## ✨ 主な機能・特徴
 
-1. **完全オフライン・ローカル CPU 完結の `Microsoft.ML.OnnxRuntime` 推論**
-   * 外部クラウド AI API へ検査画像を送信しないため、機密性の高い開発試作品や閉域ネットワークの工場ラインでも安心して AI 外観検査を導入できます。
-2. **重い AI ランタイムをアドオン内へ完全隔離**
-   * 数十 MB 規模の ONNX Runtime を本アドオン DLL 側へ隔離しているため、AI 推論を必要としない他 PC や他アドインの環境を一切肥大化させません。
+1. **完全オフライン・ローカル CPU 完結の `Microsoft.ML.OnnxRuntime` 動的連携 ＋ 内蔵フォールバック**
+   * `ExternalVisionSdkResolver` により実行環境に配置された `Microsoft.ML.OnnxRuntime` を動的解決して完全オフラインでローカル CPU 推論を実行でき、SDK 未配置環境でも内蔵の外観異常判定ロジックへ自動フォールバックします。外部クラウド AI API へ検査画像を送信しないため、機密性の高い開発試作品や閉域ネットワークの工場ラインでも安心して導入できます。
+2. **外部 AI ランタイムを本体から完全分離**
+   * ONNX Runtime への静的依存を本体・アドオンに持たず動的解決する構成のため、AI 推論を必要としない他 PC や他アドインの環境を一切肥大化させません。
 3. **信頼度しきい値判定 ＆ NG エビデンス自動保全連携**
    * 推論クラス名と信頼度（例：`OK:0.98` / `SCRATCH:0.87`）を結果セルへ返却し、NG 判定時のアノテーション画像保存や DB 登録へシームレスに連携します。
 
@@ -52,8 +52,8 @@
 | **OS** | Windows 10 / Windows 11 (64bit 推奨) |
 | **対応 Excel** | Microsoft Excel 2016 / 2019 / 2021 / Microsoft 365 (デスクトップ版) |
 | **必須本体** | [VisionAddIn](https://github.com/Monaca-App/VisionAddIn) |
-| **同梱エンジン** | `Microsoft.ML.OnnxRuntime`（ローカル CPU 推論・外部 API 不要） |
-| **対応ライセンス** | `VisionAddIn_AI.License`（未配置時は 10 分間試用モード予定） |
+| **使用エンジン** | `Microsoft.ML.OnnxRuntime`（`ExternalVisionSdkResolver` による動的解決）＋ 内蔵外観異常判定フォールバック（外部 API 不要） |
+| **対応ライセンス** | `VisionAddIn_AI.License`（未配置時は 10 分間試用モード対応） |
 
 ---
 
