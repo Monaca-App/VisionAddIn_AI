@@ -15,33 +15,77 @@
 
 ## 📖 概要
 
-**VisionAddIn_AI** は、Excel 外観自動化アドイン **[VisionAddIn](https://github.com/Monaca-App/VisionAddIn)** 上で動作する **ONNX Runtime による外観 AI 推論・異常検知専用アドオン（`VisionAnalysis.AI.dll`）** です。
+> [!TIP]
+> **GPU もクラウドも Python も不要！いつもの業務 PC ＋ Excel だけで「最先端の AI 外観検査」を今日からスタート！**  
+> **VisionAddIn_AI** を導入すると、学習済みの **ONNX モデル（`.onnx`）** を完全オフラインのローカル CPU 上で推論し、従来のルールベース検査では難しかった **微細なキズ・汚れ・はんだ不良・成形バリ・異物** を自動分類して Excel 成績書へ記録できます。  
+> まだ ONNX モデルをお持ちでない方でも、モデル未配置時に自動稼働する **内蔵外観異常検知フォールバック** を搭載しているため、導入したその日から AI 検査フローを体験できます。
 
-ルールベースのしきい値調整だけでは判定が難しい微細な傷・汚れ・はんだ不良・成形バリ・異物などの外観検査に対して、PyTorch や TensorFlow 等で学習・エクスポートした標準 **ONNX モデル（`.onnx`）** をローカル CPU 上で高速推論し、判定クラス名と信頼度スコアを標準 `.xlsx` ワークシートへ自動転記します。
+**VisionAddIn_AI** は、Excel 外観自動化アドイン **[VisionAddIn](https://github.com/Monaca-App/VisionAddIn)** 上で動作する **ONNX Runtime による外観 AI 推論・異常検知専用アドオン（`VisionAnalysis.AI.dll`）** です。
 
 > [!NOTE]
 > **公開ステータスおよび利用前提**  
 > 本アドオンは実装完了済み（Active / v0.9.7）の選択購入型アドオンです。  
-> [VisionAddIn 本体](https://github.com/Monaca-App/VisionAddIn) 上で動作します（対応ライセンスファイル：`VisionAddIn_AI.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作）。詳細マニュアルは **[AI 取扱説明書](./Manual/AI/AI取扱説明書.Md)** 、システム設計仕様は **VisionAddIn設計仕様書.md** をご参照ください。
+> [VisionAddIn 本体](https://github.com/Monaca-App/VisionAddIn) 上で動作します（対応ライセンスファイル：`VisionAddIn_AI.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作）。詳しい手順・AI 検査を成功させる鉄則・オフライン評価方法は **[AI 取扱説明書](./Manual/AI/AI取扱説明書.Md)** 、システム設計仕様は **VisionAddIn設計仕様書.md** をご参照ください。
+
+---
+
+## 🌟 導入メリット（Before / After）
+
+| 比較項目 | 導入前（熟練者の目視官能検査） | 導入後（VisionAddIn_AI 導入） |
+| :--- | :--- | :--- |
+| **属人化・判定ブレ** | 「キズか模様か」の判断がベテランの勘と体調に依存 | 学習済みモデルと信頼度スコア（`OK:0.98` / `NG:0.91`）で標準化 |
+| **導入コスト・開発負担** | 専用 AI 検査装置や GPU サーバ・Python 開発に数百万円かかる | 通常 PC の CPU＋Excel マクロ 1 行で ONNX 推論を即稼働 |
+| **セキュリティ・維持費** | クラウド AI は画像送信リスクと月額・従量課金が発生 | 完全オフライン実行のため社外送信ゼロ・ランニングコスト 0 円 |
+
+---
+
+## 🏭 こんな現場・業務におすすめ（活用シーン）
+
+| 現場・業務 | 検出できる不良の例 | 活用のポイント |
+| :--- | :--- | :--- |
+| **電子基板・はんだ付け外観検査** | はんだブリッジ、未はんだ、いもはんだ、フラックス汚れ | 対象ランドごとに ROI を切り出して微小不良を高精度分類 |
+| **金属・樹脂・塗装面の表面検査** | 引っかきキズ、打痕、異物付着、塗装ムラ、成形バリ | 学習時と同一露出・照明角度を固定して安定判定 |
+| **食品・包装・ラベルの外観検査** | シールシワ、印字汚れ、袋の噛み込み、破損 | 信頼度しきい値（`P3`）を高めに設定して見逃しを防止 |
+| **モデル準備前の先行検証** | 暗転・過露出・赤異常領域・無地欠損 | モデル未配置のまま内蔵フォールバックで即座にフロー確認 |
 
 ---
 
 ## ✨ 主な機能・特徴
 
 1. **完全オフライン・ローカル CPU 完結の `Microsoft.ML.OnnxRuntime` 動的連携 ＋ 内蔵フォールバック**
-   * `ExternalVisionSdkResolver` により実行環境に配置された `Microsoft.ML.OnnxRuntime` を動的解決して完全オフラインでローカル CPU 推論を実行でき、SDK 未配置環境でも内蔵の外観異常判定ロジックへ自動フォールバックします。外部クラウド AI API へ検査画像を送信しないため、機密性の高い開発試作品や閉域ネットワークの工場ラインでも安心して導入できます。
+   * `ExternalVisionSdkResolver` により実行環境に配置された `Microsoft.ML.OnnxRuntime` を動的解決してローカル CPU 推論を実行。モデルや SDK が未配置の環境でも内蔵の外観異常判定ロジック（輝度平均・標準偏差・暗部率・赤支配率解析）へ自動フォールバックします。
 2. **外部 AI ランタイムを本体から完全分離**
    * ONNX Runtime への静的依存を本体・アドオンに持たず動的解決する構成のため、AI 推論を必要としない他 PC や他アドインの環境を一切肥大化させません。
 3. **信頼度しきい値判定 ＆ NG エビデンス自動保全連携**
-   * 推論クラス名と信頼度（例：`OK:0.98` / `SCRATCH:0.87`）を結果セルへ返却し、NG 判定時のアノテーション画像保存や DB 登録へシームレスに連携します。
+   * 推論クラス名と信頼度（例：`OK:0.98` / `SCRATCH:0.87`）を結果セルへ返却し、`Cam_PasteToCell` によるアノテーション画像貼付や [DBAddIn](https://github.com/Monaca-App/DBAddIn) への自動登録へシームレスに連携します。
+
+---
+
+## 🚀 最短 3 ステップ導入イメージ ＆ マクロ記述例
+
+1. **学習済み ONNX モデル（`.onnx`）を配置する（未配置でも内蔵フォールバックでテスト可）**
+2. **推論対象の表面エリアに ROI を登録する**
+3. **Excel シートから `Vis_OnnxInfer` を実行するだけ！**
+
+```csv
+,SEQUENCE, 010, Cam_Open, "FILE:.\TestImages"
+,SEQUENCE, 020, Cam_SetROI, "ROI_SURFACE", "0.20,0.20,0.60,0.60"
+,SEQUENCE, 030, Cam_Capture
+,SEQUENCE, 040, Vis_OnnxInfer, "ROI_SURFACE", ".\models\defect_v1.onnx", "0.85"
+,SEQUENCE, 050, Cam_PasteToCell, "B10", "320,240"
+,SEQUENCE, 060, Cam_Close
+```
+
+* **良品時のセル出力例**: `OK:0.98` ／ `GOOD:0.96`
+* **不良時のセル出力例**: `NG:0.91` ／ `SCRATCH:0.89`
 
 ---
 
 ## 🔌 提供コマンド仕様
 
-| コマンド名 | 引数（Param 1 〜 Param 3） | 結果セル戻り値 | 主な用途 |
+| コマンド名（別名） | 引数（Param 1 〜 Param 3） | 結果セル戻り値 | 主な用途 |
 | :--- | :--- | :--- | :--- |
-| **`Vis_OnnxInfer`** | `P1`: ROI 名<br>`P2`: ONNX モデルパス（`.onnx`）<br>`P3`: 信頼度しきい値（任意） | `クラス名:信頼度` | 学習済み ONNX モデルによる外観良品／不良品分類・異常検知 |
+| **`Vis_OnnxInfer`**<br>（別名：`Vis_InferAI`） | `P1`: ROI 名<br>`P2`: ONNX モデルパス（`.onnx`、未配置時は内蔵異常検知フォールバック）<br>`P3`: 最小信頼度しきい値（`0.0〜1.0`、既定 `0.50`） | `クラス名:信頼度`（例：`OK:0.98`） | 学習済み ONNX モデルによる外観良品／不良品分類・異常検知 |
 
 ---
 
@@ -75,5 +119,6 @@
 
 * **開発元**: [Monaca アプリ工房 (Monaca App Store)](https://github.com/Monaca-App/store)
 * **本体製品ページ**: [VisionAddIn - Excel 検査工程・外観自動化アドイン](https://github.com/Monaca-App/VisionAddIn)
+* **詳細マニュアル**: [AI 取扱説明書](./Manual/AI/AI取扱説明書.Md)
 * **Copyright**: Copyright (C) Monaca App Store 2026 All rights reserved.
 * **お問い合わせ**: ご要望やお問い合わせは GitHub の Issue までお気軽にご連絡ください。

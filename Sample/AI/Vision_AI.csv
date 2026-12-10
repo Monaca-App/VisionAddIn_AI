@@ -1,6 +1,12 @@
-ï»¿COMMAND, "Vision_AI", "RESULT"
-; ãƒ­ãƒ¼ã‚«ãƒ« ONNX ãƒ¢ãƒ‡ãƒ«ã«ã‚ˆã‚‹ AI å¤–è¦³æ¤œæŸ»ã‚µãƒ³ãƒ—ãƒ«
-,PARAM, IMG_DIR, Text, "ãƒ†ã‚¹ãƒˆç”»åƒãƒ•ã‚©ãƒ«ãƒ€", "FILE:.\TestImages"
+; ==============================================================================
+; Vision Macro Script: Vision_AI
+; ¶¬AI: Antigravity (Gemini 4 Carbon (Medium))
+; ==============================================================================
+
+COMMAND, "Vision_AI", "RESULT"
+; ƒ[ƒJƒ‹ ONNX ƒ‚ƒfƒ‹‚É‚æ‚é AI ŠOŠÏŒŸ¸ƒTƒ“ƒvƒ‹
+,PARAM, IMG_DIR, Text, "ƒeƒXƒg‰æ‘œƒtƒHƒ‹ƒ_", "FILE:.\TestImages"
+
 ,SEQUENCE, 010, Cam_Open, "$IMG_DIR$", "640x480", "Cam_AI"
 ,SEQUENCE, 020, Cam_SetROI, "ROI_MAIN", "0.15,0.15,0.70,0.70"
 ,SEQUENCE, 030, Cam_Capture, "FRAME_1"

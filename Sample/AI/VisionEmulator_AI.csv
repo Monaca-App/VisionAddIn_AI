@@ -1,0 +1,19 @@
+; ==============================================================================
+; Vision Macro Script: VisionEmulator_AI
+; 目的: VisionEmulator 仮想カメラ (Port 18107) と連携したONNX AI外観推論サンプル
+; 生成AI: Antigravity
+; ==============================================================================
+
+COMMAND, "VisionEmulator_AI", "RESULT"
+; VisionEmulator 連携 ローカルONNX AI外観推論サンプル
+,PARAM, CAM_URL, Text, "仮想カメラURL", "http://127.0.0.1:18107/snapshot.png"
+,PARAM, MODEL_PATH, Text, "ONNXモデルパス", ".\models\defect_v1.onnx"
+,PARAM, MIN_CONF, Text, "最小信頼度", "0.85"
+
+,SEQUENCE, 010, Cam_Open, "$CAM_URL$", "640x480", "Vision_AI_Cam"
+,SEQUENCE, 020, Cam_SetROI, "ROI_SURFACE", "0.15,0.15,0.70,0.70"
+,SEQUENCE, 030, Cam_Capture, "FRAME_1"
+,SEQUENCE, 040, Vis_OnnxInfer, "ROI_SURFACE", "$MODEL_PATH$", "$MIN_CONF$"
+,SEQUENCE, 050, Cam_PasteToCell, "G10:K20", "ANNOTATED", "FIT"
+,SEQUENCE, 060, Cam_Close
+,SEQUENCE, 070, Exit
